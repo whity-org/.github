@@ -101,6 +101,14 @@ on:
       timeout-minutes:
         type: number
         default: 30
+      runs-on:
+        description: >-
+          The runner, as JSON (for example '["self-hosted","whity-wsl"]').
+          Empty means GitHub's ubuntu-latest. A private repository pays for
+          the minutes of this workflow, so one with a self-hosted runner passes
+          its labels here.
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -109,7 +117,7 @@ jobs:
   tests:
     name: ${{ inputs.name }}
     if: ${{ !inputs.postgres }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on != '' && fromJSON(inputs.runs-on) || 'ubuntu-latest' }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     steps:
       - uses: actions/checkout@v7
@@ -156,7 +164,7 @@ jobs:
   tests-postgres:
     name: ${{ inputs.name }}
     if: ${{ inputs.postgres }}
-    runs-on: ubuntu-latest
+    runs-on: ${{ inputs.runs-on != '' && fromJSON(inputs.runs-on) || 'ubuntu-latest' }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     services:
       postgres:
