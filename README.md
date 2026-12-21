@@ -7,7 +7,7 @@ repository, public or private, can call these workflows.
 
 ### `php-tests.yml`: PHP tests
 
-Installs PHP 8.4 (refusing anything older than 8.4.27), runs composer
+Installs PHP 8.4 (refusing anything older than 8.4.29), runs composer
 install, an optional set-up, optional PHPStan and the tests, optionally beside
 PostgreSQL.
 
@@ -35,7 +35,7 @@ jobs:
 | Input | Default | What it does |
 |---|---|---|
 | `name` | `Tests` | The job's name. |
-| `php-version`, `php-floor` | `8.4`, `8.4.27` | The PHP minor version, and the oldest patch accepted. |
+| `php-version`, `php-floor` | `8.4`, `8.4.29` | The PHP minor version, and the oldest patch accepted. |
 | `extensions` | `mbstring, pdo_sqlite, pdo_pgsql, pgsql, zip, pcntl, sodium` | PHP extensions. |
 | `checkout-path`, `working-directory` | `.`, `.` | Where your repository is checked out, and where composer and the tests run. |
 | `core-sdk`, `core-ref`, `core-sparse` | `false`, `develop`, `sdk` | Check out whity-core beside it at `./whity-core`, for a Composer path repository on its SDK. An empty `core-sparse` checks out all of it. |

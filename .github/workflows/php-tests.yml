@@ -15,8 +15,9 @@
 # 127.0.0.1:5432; pass the connection settings your tests read through `env`.
 #
 # PHP: setup-php installs the newest 8.4 patch, and the job fails if that is
-# older than `php-floor` (8.4.27 carries the fixes for CVE-2026-109618 and
-# CVE-2026-109619; never test on anything older).
+# older than `php-floor` (8.4.29, the December 2026 security release; 8.4.27
+# carried the fixes for CVE-2026-109618 and CVE-2026-109619). Never test on
+# anything older.
 name: PHP tests
 
 on:
@@ -33,7 +34,7 @@ on:
       php-floor:
         description: The oldest PHP patch the job accepts.
         type: string
-        default: '8.4.27'
+        default: '8.4.29'
       extensions:
         description: PHP extensions for setup-php.
         type: string
@@ -120,18 +121,18 @@ jobs:
     runs-on: ${{ inputs.runs-on != '' && fromJSON(inputs.runs-on) || 'ubuntu-latest' }}
     timeout-minutes: ${{ inputs.timeout-minutes }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: ${{ inputs.checkout-path }}
       - name: Check out the whity-core SDK alongside
         if: ${{ inputs.core-sdk }}
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: whity-org/whity-core
           ref: ${{ inputs.core-ref }}
           sparse-checkout: ${{ inputs.core-sparse }}
           path: whity-core
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ inputs.php-version }}
           extensions: ${{ inputs.extensions }}
@@ -178,18 +179,18 @@ jobs:
           --health-cmd "pg_isready -U ${{ inputs.postgres-user }} -d ${{ inputs.postgres-db }}"
           --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: ${{ inputs.checkout-path }}
       - name: Check out the whity-core SDK alongside
         if: ${{ inputs.core-sdk }}
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: whity-org/whity-core
           ref: ${{ inputs.core-ref }}
           sparse-checkout: ${{ inputs.core-sparse }}
           path: whity-core
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: ${{ inputs.php-version }}
           extensions: ${{ inputs.extensions }}
