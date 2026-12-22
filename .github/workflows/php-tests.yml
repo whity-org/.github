@@ -138,6 +138,19 @@ jobs:
           php-version: ${{ inputs.php-version }}
           extensions: ${{ inputs.extensions }}
           coverage: none
+          # On our own machine two jobs share /usr/local/bin, and one installing Composer there
+          # breaks the other's run half-way. Those jobs get their own copy below.
+          tools: ${{ runner.environment == 'self-hosted' && 'none' || 'composer' }}
+      - name: A Composer of this job's own
+        if: runner.environment == 'self-hosted'
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir -p own-bin
+          curl -fsSL --retry 3 -o composer.phar https://getcomposer.org/download/latest-2.x/composer.phar
+          curl -fsSL --retry 3 -o composer.phar.sha256sum https://getcomposer.org/download/latest-2.x/composer.phar.sha256sum
+          sha256sum -c composer.phar.sha256sum
+          install -m 0755 composer.phar own-bin/composer
+          echo "$RUNNER_TEMP/own-bin" >> "$GITHUB_PATH"
       - name: PHP is at least ${{ inputs.php-floor }}
         env:
           FLOOR: ${{ inputs.php-floor }}
@@ -197,6 +210,19 @@ jobs:
           php-version: ${{ inputs.php-version }}
           extensions: ${{ inputs.extensions }}
           coverage: none
+          # On our own machine two jobs share /usr/local/bin, and one installing Composer there
+          # breaks the other's run half-way. Those jobs get their own copy below.
+          tools: ${{ runner.environment == 'self-hosted' && 'none' || 'composer' }}
+      - name: A Composer of this job's own
+        if: runner.environment == 'self-hosted'
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir -p own-bin
+          curl -fsSL --retry 3 -o composer.phar https://getcomposer.org/download/latest-2.x/composer.phar
+          curl -fsSL --retry 3 -o composer.phar.sha256sum https://getcomposer.org/download/latest-2.x/composer.phar.sha256sum
+          sha256sum -c composer.phar.sha256sum
+          install -m 0755 composer.phar own-bin/composer
+          echo "$RUNNER_TEMP/own-bin" >> "$GITHUB_PATH"
       - name: PHP is at least ${{ inputs.php-floor }}
         env:
           FLOOR: ${{ inputs.php-floor }}
