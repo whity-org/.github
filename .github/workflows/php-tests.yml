@@ -11,8 +11,10 @@
 #           php artisan key:generate --ansi
 #         test-command: php artisan test --without-tty
 #
-# With `postgres: true` the job runs beside a PostgreSQL service on
-# 127.0.0.1:5432; pass the connection settings your tests read through `env`.
+# With `postgres: true` the job runs beside a PostgreSQL service on 127.0.0.1,
+# on a host port Docker picks (two jobs on one self-hosted machine would clash
+# on a fixed 5432). The port is in $POSTGRES_PORT, and `@POSTGRES_PORT@` in
+# `env` is replaced by it: pass e.g. DB_PORT=@POSTGRES_PORT@.
 #
 # PHP: setup-php installs the newest 8.4 patch, and the job fails if that is
 # older than `php-floor` (8.4.27 carries the fixes for CVE-2026-109618 and
@@ -79,11 +81,11 @@ on:
         type: string
         default: vendor/bin/phpstan analyse --no-progress
       env:
-        description: KEY=VALUE lines added to the job's environment.
+        description: KEY=VALUE lines added to the job's environment. With postgres, @POSTGRES_PORT@ becomes the service's host port.
         type: string
         default: ''
       postgres:
-        description: Run beside a PostgreSQL service on 127.0.0.1:5432.
+        description: Run beside a PostgreSQL service on 127.0.0.1, port $POSTGRES_PORT.
         type: boolean
         default: false
       postgres-image:
@@ -173,7 +175,8 @@ jobs:
           POSTGRES_DB: ${{ inputs.postgres-db }}
           POSTGRES_USER: ${{ inputs.postgres-user }}
           POSTGRES_PASSWORD: ${{ inputs.postgres-password }}
-        ports: ['5432:5432']
+        # No fixed host port: Docker picks a free one (see the header).
+        ports: ['5432']
         options: >-
           --health-cmd "pg_isready -U ${{ inputs.postgres-user }} -d ${{ inputs.postgres-db }}"
           --health-interval 5s --health-timeout 5s --health-retries 20
@@ -202,11 +205,17 @@ jobs:
       - name: The PostgreSQL driver is loaded
         run: |
           php -r 'exit(in_array("pgsql", PDO::getAvailableDrivers(), true) ? 0 : 1);'
+      - name: The PostgreSQL port
+        env:
+          PORT: ${{ job.services.postgres.ports['5432'] }}
+        run: |
+          [ -n "$PORT" ] || { echo "::error::the postgres service has no host port"; exit 1; }
+          echo "POSTGRES_PORT=$PORT" >> "$GITHUB_ENV"
       - name: Environment
         if: ${{ inputs.env != '' }}
         env:
           LINES: ${{ inputs.env }}
-        run: printf '%s\n' "$LINES" | grep -v '^[[:space:]]*$' >> "$GITHUB_ENV"
+        run: printf '%s\n' "$LINES" | grep -v '^[[:space:]]*$' | sed "s/@POSTGRES_PORT@/$POSTGRES_PORT/g" >> "$GITHUB_ENV"
       - name: Install dependencies
         working-directory: ${{ inputs.working-directory }}
         run: composer install ${{ inputs.composer-args }}
