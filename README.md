@@ -23,6 +23,7 @@ jobs:
       env: |
         DB_CONNECTION=pgsql
         DB_HOST=127.0.0.1
+        DB_PORT=@POSTGRES_PORT@
         DB_DATABASE=myapp_test
         DB_USERNAME=myapp
         DB_PASSWORD=ci-only-not-a-secret
@@ -44,7 +45,7 @@ jobs:
 | `test-command` | `vendor/bin/phpunit` | The test command. |
 | `phpstan`, `phpstan-command` | `false`, `vendor/bin/phpstan analyse --no-progress` | Also run PHPStan. |
 | `env` | none | `KEY=VALUE` lines added to the job's environment. |
-| `postgres`, `postgres-image`, `postgres-db`, `postgres-user`, `postgres-password` | `false`, `postgres:15`, `test`, `test`, `ci-only-not-a-secret` | Run beside PostgreSQL on `127.0.0.1:5432`. |
+| `postgres`, `postgres-image`, `postgres-db`, `postgres-user`, `postgres-password` | `false`, `postgres:15`, `test`, `test`, `ci-only-not-a-secret` | Run beside PostgreSQL on `127.0.0.1`, on a host port Docker picks so two jobs on one self-hosted machine never clash. The port is in `$POSTGRES_PORT`; `@POSTGRES_PORT@` in `env` is replaced by it. |
 | `timeout-minutes` | `30` | The job's time limit. |
 
 ### `changelog-fragment.yml`: changelog fragments
